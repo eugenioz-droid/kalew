@@ -93,6 +93,48 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <link rel="manifest" href="index.manifest.json">
+<script>
+// Guardia del cuelgue (va con scripts/interfaz/vigia.gd): si el juego deja de latir con la página
+// a la vista, o el vigía avisa que se toca y nada responde, ofrece reiniciar y manda un reporte al
+// registro de ritmo (se lee con herramientas/ritmo_nube/leer.sh). Sin comillas dobles ni barras
+// invertidas: vive dentro de un texto de export_presets.cfg.
+(function(){
+var URL='https://kalew-ritmo.eugenio-z.workers.dev';
+var K=window.kalew={latido:0,estado:{},errores:[],vista:Date.now(),aviso:null,motivo:''};
+function anota(tipo,args){try{var m=Array.prototype.map.call(args,function(a){return String(a);}).join(' ').slice(0,300);K.errores.push(new Date().toISOString().slice(11,19)+' '+tipo+' '+m);if(K.errores.length>30){K.errores.shift();}}catch(x){}}
+['error','warn'].forEach(function(t){var o=console[t];console[t]=function(){anota(t,arguments);return o.apply(console,arguments);};});
+window.addEventListener('error',function(e){anota('js',[e.message]);});
+window.addEventListener('unhandledrejection',function(e){anota('js',[e.reason]);});
+document.addEventListener('visibilitychange',function(){K.vista=Date.now();});
+function quitar(){if(K.aviso){K.aviso.remove();K.aviso=null;}}
+window.kalewLatido=function(e){K.latido=Date.now();K.estado=e;if(K.aviso&&K.motivo==='dejó de responder'){quitar();}};
+function reporte(){
+	var e=K.estado||{};
+	var s=String(e.s||'').replace(/[^a-z0-9]/g,'').slice(0,20)||Math.random().toString(36).slice(2,12);
+	var hace=K.latido?Math.round((Date.now()-K.latido)/1000):-1;
+	var l=['REPORTE DE CUELGUE · '+new Date().toLocaleString('es-CL')+' · '+(e.v||'?')+' · '+K.motivo,
+		'Equipo: '+navigator.userAgent,
+		'Pantalla '+innerWidth+'x'+innerHeight+' · último latido hace '+hace+' s · fps '+(e.fps||'?')+' · pausa '+e.pausa,
+		'Estado: '+JSON.stringify(e),'Errores:'].concat(K.errores.length?K.errores:['(ninguno)']);
+	try{navigator.sendBeacon(URL+'?s='+s+'p'+Date.now().toString(36),JSON.stringify({tipo:'reporte',resumen:l.join(String.fromCharCode(10))}));}catch(x){}
+}
+var BOTON='border:0;border-radius:8px;padding:10px 14px;margin:4px;font:600 16px system-ui,sans-serif;';
+window.kalewPegado=function(motivo){
+	if(K.aviso){return;}
+	K.motivo=motivo;
+	var d=document.createElement('div');
+	d.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:9999;width:max-content;max-width:calc(100% - 32px);background:#0c1a24;color:#e8dcc0;border:2px solid #c9a24a;border-radius:12px;padding:14px 16px;font:16px system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.6)';
+	d.innerHTML=`<div style='margin-bottom:8px'>${motivo==='dejó de responder'?'El juego dejó de responder.':'¿El juego no responde?'}</div><button style='${BOTON}background:#c9a24a;color:#0c1a24'>Reiniciar y enviar reporte</button><button style='${BOTON}background:#24333d;color:#e8dcc0'>Seguir</button>`;
+	var b=d.getElementsByTagName('button');
+	b[0].onclick=function(){reporte();d.textContent='Reiniciando…';setTimeout(function(){location.reload();},400);};
+	b[1].onclick=function(){K.latido=Date.now();quitar();};
+	document.body.appendChild(d);
+	K.aviso=d;
+};
+setInterval(function(){var a=Date.now();if(document.hidden||!K.latido||K.aviso){return;}if(a-K.vista>10000&&a-K.latido>10000){kalewPegado('dejó de responder');}},2000);
+window.addEventListener('DOMContentLoaded',function(){var c=document.getElementById('canvas');if(c){c.addEventListener('webglcontextlost',function(){kalewPegado('se perdió el dibujo (WebGL)');});}});
+})();
+</script>
 <script>(function(){var B=window.AudioContext||window.webkitAudioContext;if(!B){return;}var lista=[];function C(o){var c=new B(o);lista.push(c);return c;}C.prototype=B.prototype;window.AudioContext=C;window.webkitAudioContext=C;document.addEventListener('visibilitychange',function(){lista.forEach(function(c){if(document.hidden){c.suspend();}else{c.resume();}});});})();</script>
 	</head>
 	<body>
@@ -112,7 +154,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":76040076,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":76047196,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
