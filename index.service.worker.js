@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1796773191|9498628';
+const CACHE_VERSION = '1796773545|8362215';
 /** @type {string} */
 const CACHE_PREFIX = 'Kalew: Marea de -sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
