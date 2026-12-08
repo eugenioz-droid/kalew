@@ -94,6 +94,9 @@ body {
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <link rel="manifest" href="index.manifest.json">
 <script>
+// Resolución de pantalla tope x2: un teléfono de x3 dibujaba la interfaz a 2340 px de ancho y se
+// calentaba (auditoría 08-dic). El 3D ya va aparte (ReguladorCalidad).
+(function(){try{var d=Object.getOwnPropertyDescriptor(Window.prototype,'devicePixelRatio')||Object.getOwnPropertyDescriptor(window,'devicePixelRatio');var real=d&&d.get?d.get.bind(window):function(){return 1;};Object.defineProperty(window,'devicePixelRatio',{get:function(){return Math.min(2,real());},configurable:true});}catch(x){}})();
 // Guardia del cuelgue (va con scripts/interfaz/vigia.gd): si el juego deja de latir con la página
 // a la vista, o el vigía avisa que se toca y nada responde, ofrece reiniciar y manda un reporte al
 // registro de ritmo (se lee con herramientas/ritmo_nube/leer.sh). Sin comillas dobles ni barras
@@ -154,7 +157,7 @@ window.addEventListener('DOMContentLoaded',function(){var c=document.getElementB
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":77191784,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":78205628,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
